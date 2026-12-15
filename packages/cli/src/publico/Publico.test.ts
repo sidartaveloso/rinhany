@@ -1,5 +1,5 @@
-import type { BaseResultado, Brand, Ouvinte } from "@rinhany/core";
-import { criarExecutorRinha } from "@rinhany/core";
+import type { BaseResultado, Brand, Ouvinte, SaidaDoRunner } from "@rinhany/core";
+import { criarExecutorRinha, separarParticoes } from "@rinhany/core";
 import { describe, expect, it, vi } from "vitest";
 import { criarPublico } from "./Publico.js";
 
@@ -11,8 +11,11 @@ const algoritmos = [
   { id: aid("a"), nome: "A", configuracao: {} },
   { id: aid("b"), nome: "B", configuracao: {} },
 ];
-const datasets = [{ id: did("d"), nome: "D", dados: "" }];
-const runner = async (alg: (typeof algoritmos)[0], ds: (typeof datasets)[0]): Promise<R> => ({
+const datasets = [{ id: did("d"), nome: "D", dados: "", particao: "competicao" as const }];
+const runner = async (
+  alg: (typeof algoritmos)[0],
+  ds: (typeof datasets)[0],
+): Promise<SaidaDoRunner<R>> => ({
   algoritmo_id: alg.id,
   dataset_id: ds.id,
   saida: "ok",
@@ -79,7 +82,7 @@ describe("Público — integração com executor", () => {
 
     await criarExecutorRinha({
       nome: "R",
-      datasets,
+      datasets: separarParticoes(datasets),
       algoritmos,
       runner,
       agregador: () => [],
@@ -97,7 +100,7 @@ describe("Público — integração com executor", () => {
 
     await criarExecutorRinha({
       nome: "R",
-      datasets,
+      datasets: separarParticoes(datasets),
       algoritmos,
       runner,
       agregador: () => [],
@@ -117,7 +120,7 @@ describe("Público — integração com executor", () => {
 
     await criarExecutorRinha({
       nome: "R",
-      datasets,
+      datasets: separarParticoes(datasets),
       algoritmos,
       runner,
       agregador: () => [],
@@ -137,7 +140,7 @@ describe("Público — integração com executor", () => {
 
     await criarExecutorRinha({
       nome: "R",
-      datasets,
+      datasets: separarParticoes(datasets),
       algoritmos,
       runner,
       agregador: () => [],
@@ -157,7 +160,7 @@ describe("Público — integração com executor", () => {
 
     await criarExecutorRinha({
       nome: "R",
-      datasets,
+      datasets: separarParticoes(datasets),
       algoritmos,
       runner,
       agregador: () => [],

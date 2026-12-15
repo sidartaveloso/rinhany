@@ -1,5 +1,5 @@
-import type { Apresentador, BaseResultado, Brand } from "@rinhany/core";
-import { criarExecutorRinha } from "@rinhany/core";
+import type { Apresentador, BaseResultado, Brand, SaidaDoRunner } from "@rinhany/core";
+import { criarExecutorRinha, separarParticoes } from "@rinhany/core";
 import { describe, expect, it, vi } from "vitest";
 
 type R = BaseResultado<string, Record<string, never>>;
@@ -7,8 +7,11 @@ const aid = (s: string) => s as Brand<string, "AlgoritmoId">;
 const did = (s: string) => s as Brand<string, "DatasetId">;
 
 const algoritmos = [{ id: aid("a"), nome: "A", configuracao: {} }];
-const datasets = [{ id: did("d"), nome: "D", dados: "" }];
-const runner = async (alg: (typeof algoritmos)[0], ds: (typeof datasets)[0]): Promise<R> => ({
+const datasets = [{ id: did("d"), nome: "D", dados: "", particao: "competicao" as const }];
+const runner = async (
+  alg: (typeof algoritmos)[0],
+  ds: (typeof datasets)[0],
+): Promise<SaidaDoRunner<R>> => ({
   algoritmo_id: alg.id,
   dataset_id: ds.id,
   saida: "ok",
@@ -23,7 +26,7 @@ describe("Apresentador — integração com executor", () => {
 
     await criarExecutorRinha({
       nome: "R",
-      datasets,
+      datasets: separarParticoes(datasets),
       algoritmos,
       runner,
       agregador: () => [],
@@ -38,7 +41,7 @@ describe("Apresentador — integração com executor", () => {
 
     await criarExecutorRinha({
       nome: "R",
-      datasets,
+      datasets: separarParticoes(datasets),
       algoritmos,
       runner,
       agregador: () => [],
@@ -56,7 +59,7 @@ describe("Apresentador — integração com executor", () => {
     await expect(
       criarExecutorRinha({
         nome: "R",
-        datasets,
+        datasets: separarParticoes(datasets),
         algoritmos,
         runner,
         agregador: () => [],
