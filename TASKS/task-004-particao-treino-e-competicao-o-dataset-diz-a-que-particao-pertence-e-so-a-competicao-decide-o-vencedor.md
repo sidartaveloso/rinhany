@@ -1,6 +1,6 @@
 # 🧩 Task 004 — Partição treino e competição: o dataset diz a que partição pertence, e só a competição decide o vencedor
 
-- Status: pending
+- Status: in-progress
 - Type: feat
 - Assignee: sidartaveloso
 
