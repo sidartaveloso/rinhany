@@ -1,6 +1,6 @@
 import { apresentadorTerminal, criarNarradorTerminal, criarPublico, temaBoxe } from "@rinhany/cli";
 import type { Brand, Ouvinte } from "@rinhany/core";
-import { criarExecutorRinha } from "@rinhany/core";
+import { criarExecutorRinha, separarParticoes } from "@rinhany/core";
 import { agregadorOrdenacao } from "./agregador.js";
 import { algoritmos } from "./algoritmos.js";
 import { datasets } from "./datasets.js";
@@ -34,7 +34,7 @@ const nomes: Record<string, string> = Object.fromEntries(
 await criarExecutorRinha({
   nome: "Rinha de Ordenação",
   descricao: "Bubble × Selection × Merge × Quick Sort",
-  datasets,
+  datasets: separarParticoes(datasets),
   algoritmos,
   runner: runnerOrdenacao,
   agregador: agregadorOrdenacao,

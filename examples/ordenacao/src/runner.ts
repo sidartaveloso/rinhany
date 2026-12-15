@@ -1,4 +1,4 @@
-import type { BaseResultado } from "@rinhany/core";
+import type { BaseResultado, SaidaDoRunner } from "@rinhany/core";
 import type { AlgoritmoOrdenacao } from "./algoritmos.js";
 import type { DatasetOrdenacao } from "./datasets.js";
 
@@ -117,7 +117,7 @@ const estaOrdenado = (arr: number[]): boolean =>
 export const runnerOrdenacao = async (
   algoritmo: AlgoritmoOrdenacao,
   dataset: DatasetOrdenacao,
-): Promise<ResultadoOrdenacao> => {
+): Promise<SaidaDoRunner<ResultadoOrdenacao>> => {
   const impl = implementacoes[algoritmo.id as string];
   if (!impl) throw new Error(`Implementação não encontrada: ${algoritmo.id}`);
 
