@@ -30,8 +30,10 @@ export type {
   ExtractDataset,
   ExtractMetricas,
   ExtractResultado,
+  Particao,
   RelatorioRinha,
   Rinha,
+  SaidaDoRunner,
   SumarioRinha,
 } from "./Rinha.types.js";
 export type {

@@ -9,9 +9,16 @@ export type BaseAlgoritmo<TConfig = unknown> = {
   readonly configuracao: TConfig;
 };
 
+/**
+ * A que parte da rinha um dataset pertence. O `treino` tem o gabarito aberto e serve para ajustar um
+ * competidor; a `competicao` é a prova, e só ela decide o vencedor.
+ */
+export type Particao = "treino" | "competicao";
+
 export type BaseDataset<TData, TMetadata = unknown> = {
   readonly id: Brand<string, "DatasetId">;
   readonly nome: string;
+  readonly particao: Particao;
   readonly descricao?: string;
   readonly dados: TData;
   readonly metadados?: TMetadata;
@@ -20,6 +27,8 @@ export type BaseDataset<TData, TMetadata = unknown> = {
 export type BaseResultado<TOutput, TMetrics> = {
   readonly algoritmo_id: Brand<string, "AlgoritmoId">;
   readonly dataset_id: Brand<string, "DatasetId">;
+  /** A partição do dataset em que o resultado foi produzido. Quem preenche é o executor. */
+  readonly particao: Particao;
   readonly saida: TOutput;
   readonly metricas: TMetrics;
   readonly tempo_execucao_ms: number;
@@ -68,8 +77,16 @@ export type ComparacaoRinha<TResultado, TMetricas> = {
   >;
   readonly rankings: ReadonlyMap<string, ReadonlyArray<Brand<string, "AlgoritmoId">>>;
   readonly vencedor?: Brand<string, "AlgoritmoId">;
+  /** Por que não houve vencedor: `so_treino` quando a rodada não teve nenhum dataset de competição. */
+  readonly motivo_sem_vencedor?: "so_treino";
   readonly metricas_comparativas: ReadonlyArray<TMetricas>;
 };
+
+/** O que o runner devolve: o resultado sem a partição, que o executor preenche pelo dataset. */
+export type SaidaDoRunner<TResultado extends BaseResultado<unknown, unknown>> = Omit<
+  TResultado,
+  "particao"
+> & { readonly particao?: never };
 
 export type ExtractDataset<T> =
   T extends Rinha<infer TDataset, BaseAlgoritmo<unknown>, BaseResultado<unknown, unknown>, unknown>

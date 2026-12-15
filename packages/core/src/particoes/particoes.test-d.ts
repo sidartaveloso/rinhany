@@ -58,6 +58,7 @@ test("quem preenche a partição do resultado é o executor, não o runner", () 
     nome: "r",
     datasets: separarParticoes([dataset]),
     algoritmos: [algoritmo],
+    // @ts-expect-error o runner não diz a partição: quem a preenche é o executor
     runner: async (alg, ds) => ({
       algoritmo_id: alg.id,
       dataset_id: ds.id,
@@ -65,7 +66,6 @@ test("quem preenche a partição do resultado é o executor, não o runner", () 
       metricas: null,
       tempo_execucao_ms: 0,
       timestamp: new Date(0),
-      // @ts-expect-error o runner não diz a partição
       particao: "competicao",
     }),
     agregador: () => null,

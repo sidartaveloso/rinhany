@@ -1,4 +1,5 @@
 import { juizPadrao } from "../juiz/juizPadrao.js";
+import type { ParticoesDisjuntas } from "../particoes/particoes.js";
 import { criarRingue } from "../ringue/criarRingue.js";
 import type {
   Apresentador,
@@ -18,6 +19,7 @@ import type {
   ComparacaoRinha,
   RelatorioRinha,
   Rinha,
+  SaidaDoRunner,
 } from "../types/Rinha.types.js";
 import type { RinhaTheme } from "../types/Theme.types.js";
 
@@ -29,13 +31,15 @@ export type ConfiguracaoExecutorRinha<
 > = {
   readonly nome: string;
   readonly descricao?: string;
-  readonly datasets: ReadonlyArray<TDataset>;
+  /** Os datasets, conferidos por `separarParticoes`: nenhum dado do treino na competição. */
+  readonly datasets: ParticoesDisjuntas<TDataset>;
   readonly algoritmos: ReadonlyArray<TAlgoritmo>;
+  /** Roda um algoritmo num dataset. A partição do resultado quem preenche é o executor. */
   readonly runner: (
     algoritmo: TAlgoritmo,
     dataset: TDataset,
     ringue: Ringue,
-  ) => Promise<TResultado>;
+  ) => Promise<SaidaDoRunner<TResultado>>;
   readonly agregador: (resultados: ReadonlyArray<TResultado>) => TMetricas;
   readonly juiz?: Juiz<TResultado>;
   readonly narrador?: Narrador;
@@ -64,11 +68,15 @@ export const criarExecutorRinha = <
 ): ExecutorRinha<TDataset, TAlgoritmo, TResultado, TMetricas> => {
   const emitir = (evento: Parameters<Publico["emitir"]>[0]) => config.publico?.emitir(evento);
 
-  const executarUm = (
+  const executarUm = async (
     algoritmo: TAlgoritmo,
     dataset: TDataset,
     ringue: Ringue,
-  ): Promise<TResultado> => config.runner(algoritmo, dataset, ringue);
+  ): Promise<TResultado> =>
+    ({
+      ...(await config.runner(algoritmo, dataset, ringue)),
+      particao: dataset.particao,
+    }) as TResultado;
 
   const comparar = (
     resultados: ReadonlyArray<TResultado>,
@@ -83,8 +91,14 @@ export const criarExecutorRinha = <
       resultados_matriz.get(r.algoritmo_id)?.set(r.dataset_id, r);
     }
 
-    const rankings = (config.juiz ?? juizPadrao).julgar(resultados);
+    // Só a competição decide. A rodada só com treino não tem vencedor.
+    const daCompeticao = resultados.filter((r) => r.particao === "competicao");
+    const rankings: ReadonlyMap<
+      string,
+      ReadonlyArray<Brand<string, "AlgoritmoId">>
+    > = daCompeticao.length > 0 ? (config.juiz ?? juizPadrao).julgar(daCompeticao) : new Map();
     const vencedor = rankings.values().next().value?.[0];
+    const motivo_sem_vencedor = daCompeticao.length === 0 ? ("so_treino" as const) : undefined;
     const metricas_comparativas = calcularMetricasComparativas(resultados, config.agregador);
 
     return {
@@ -94,6 +108,7 @@ export const criarExecutorRinha = <
       >,
       rankings,
       vencedor,
+      ...(motivo_sem_vencedor ? { motivo_sem_vencedor } : {}),
       metricas_comparativas,
     };
   };
@@ -195,6 +210,7 @@ export const criarExecutorRinha = <
           resultado = {
             algoritmo_id: algoritmo.id,
             dataset_id: dataset.id,
+            particao: dataset.particao,
             saida: undefined as unknown,
             metricas: undefined as unknown,
             tempo_execucao_ms: 0,
