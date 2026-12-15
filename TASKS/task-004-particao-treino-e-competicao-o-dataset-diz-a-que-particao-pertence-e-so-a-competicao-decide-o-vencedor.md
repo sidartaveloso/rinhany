@@ -23,7 +23,7 @@ Esta task leva para o core o desenho que já existe nas rinhas: o dataset diz a 
 - [ ] Tipo `Particao = 'treino' | 'competicao'` no core, e `particao` no `BaseDataset` (decidir: obrigatório, ou opcional com `competicao` como padrão para não quebrar quem já usa a 0.1.0)
 - [ ] `BaseResultado` carrega a `particao` do dataset em que foi produzido, preenchida pelo executor e não pelo algoritmo
 - [ ] O executor entrega ao juiz só os resultados da competição quando há algum
-- [ ] Decidir a rodada só com treino: sem vencedor (como a primeira rinha) ou placar do treino marcado como tal (como a segunda). O relatório precisa deixar claro qual foi
+- [ ] Rodada só com treino **não tem vencedor** (decidido em 15/12/2026, como a primeira rinha já fazia; a segunda foi alinhada). O relatório diz que não houve vencedor e por quê
 - [ ] Filtro por partição na CLI (`--particao treino`), como a primeira rinha já tem
 - [ ] Migrar as duas rinhas para o tipo do core, apagando as cópias locais (cada uma na task do próprio repositório)
 - [ ] O relatório diz de que partição saiu o placar
