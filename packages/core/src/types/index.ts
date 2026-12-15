@@ -1,6 +1,8 @@
 export type { Logger } from "./Logger.types.js";
 export type {
   Apresentador,
+  ContextoExecucao,
+  ContextoExecucaoFinalizada,
   ContextoRinha,
   ContextoRodada,
   ContextoRodadaFinalizada,
