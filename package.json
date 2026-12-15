@@ -36,11 +36,11 @@
     "demo:ordenacao": "pnpm --filter @rinhany/demo-ordenacao dev"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.5.1",
-    "@changesets/cli": "^2.31.0",
-    "taskin": "^4.4.2",
-    "turbo": "^2.10.2",
-    "typescript": "^5.9.3",
-    "vitest": "^3.2.6"
+    "@biomejs/biome": "^2.6.11",
+    "@changesets/cli": "^3.2.0",
+    "taskin": "^5.3.2",
+    "turbo": "^2.11.14",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
   }
 }

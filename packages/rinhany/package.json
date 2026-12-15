@@ -32,12 +32,12 @@
     "prepublishOnly": "pnpm build"
   },
   "dependencies": {
-    "@rinhany/core": "workspace:*",
     "@rinhany/cli": "workspace:*",
+    "@rinhany/core": "workspace:*",
     "@rinhany/testing": "workspace:*"
   },
   "devDependencies": {
-    "typescript": "^5.8.3"
+    "typescript": "^7.0.2"
   },
   "publishConfig": {
     "access": "public"
