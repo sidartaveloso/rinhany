@@ -1,5 +1,12 @@
 import { expect, test, vi } from "vitest";
-import type { BaseAlgoritmo, BaseDataset, BaseResultado, Brand } from "../types/Rinha.types.js";
+import { separarParticoes } from "../particoes/particoes.js";
+import type {
+  BaseAlgoritmo,
+  BaseDataset,
+  BaseResultado,
+  Brand,
+  SaidaDoRunner,
+} from "../types/Rinha.types.js";
 import type { RinhaTheme } from "../types/Theme.types.js";
 import { criarExecutorRinha } from "./ExecutorRinha.js";
 
@@ -22,12 +29,13 @@ const makeDataset = (id: string, dados: number[]): DatasetSort => ({
   id: id as Brand<string, "DatasetId">,
   nome: `Dataset-${id}`,
   dados,
+  particao: "competicao",
 });
 
 const runnerSort = async (
   algoritmo: AlgoritmoSort,
   dataset: DatasetSort,
-): Promise<ResultadoSort> => {
+): Promise<SaidaDoRunner<ResultadoSort>> => {
   const inicio = performance.now();
   let comparacoes = 0;
   const ordenado = [...dataset.dados].sort((a, b) => {
@@ -67,21 +75,21 @@ const datasetB = makeDataset("b", [9, 2, 6]);
 test("criarExecutorRinha: expõe nome, datasets e algoritmos da config", () => {
   const executor = criarExecutorRinha({
     nome: "Rinha Sort",
-    datasets: [datasetA],
+    datasets: separarParticoes([datasetA]),
     algoritmos: [algoritmoAsc],
     runner: runnerSort,
     agregador: agregadorSort,
   });
 
   expect(executor.nome).toBe("Rinha Sort");
-  expect(executor.datasets).toEqual([datasetA]);
+  expect([...executor.datasets]).toEqual([datasetA]);
   expect(executor.algoritmos).toEqual([algoritmoAsc]);
 });
 
 test("executarUm: delega direto ao runner", async () => {
   const executor = criarExecutorRinha({
     nome: "Rinha Sort",
-    datasets: [datasetA],
+    datasets: separarParticoes([datasetA]),
     algoritmos: [algoritmoAsc],
     runner: runnerSort,
     agregador: agregadorSort,
@@ -96,14 +104,17 @@ test("executarUm: delega direto ao runner", async () => {
 
 test("executar: chama runner para cada combinação algoritmo × dataset", async () => {
   const chamadas: string[] = [];
-  const runnerSpy = async (alg: AlgoritmoSort, ds: DatasetSort): Promise<ResultadoSort> => {
+  const runnerSpy = async (
+    alg: AlgoritmoSort,
+    ds: DatasetSort,
+  ): Promise<SaidaDoRunner<ResultadoSort>> => {
     chamadas.push(`${alg.id}×${ds.id}`);
     return runnerSort(alg, ds);
   };
 
   const executor = criarExecutorRinha({
     nome: "Rinha Sort",
-    datasets: [datasetA, datasetB],
+    datasets: separarParticoes([datasetA, datasetB]),
     algoritmos: [algoritmoAsc, algoritmoDesc],
     runner: runnerSpy,
     agregador: agregadorSort,
@@ -120,7 +131,10 @@ test("executar: chama runner para cada combinação algoritmo × dataset", async
 
 test("executar: sumário conta execuções com sucesso e com erro", async () => {
   let chamadas = 0;
-  const runnerComErro = async (alg: AlgoritmoSort, ds: DatasetSort): Promise<ResultadoSort> => {
+  const runnerComErro = async (
+    alg: AlgoritmoSort,
+    ds: DatasetSort,
+  ): Promise<SaidaDoRunner<ResultadoSort>> => {
     chamadas++;
     if (chamadas === 2) throw new Error("falha simulada");
     return runnerSort(alg, ds);
@@ -128,7 +142,7 @@ test("executar: sumário conta execuções com sucesso e com erro", async () => 
 
   const executor = criarExecutorRinha({
     nome: "Rinha Sort",
-    datasets: [datasetA, datasetB],
+    datasets: separarParticoes([datasetA, datasetB]),
     algoritmos: [algoritmoAsc],
     runner: runnerComErro,
     agregador: agregadorSort,
@@ -144,7 +158,7 @@ test("executar: sumário conta execuções com sucesso e com erro", async () => 
 test("executar: erro do runner vira resultado.erro, não exceção", async () => {
   const executor = criarExecutorRinha({
     nome: "Rinha Sort",
-    datasets: [datasetA],
+    datasets: separarParticoes([datasetA]),
     algoritmos: [algoritmoAsc],
     runner: async () => {
       throw new Error("runner explodiu");
@@ -162,7 +176,7 @@ test("executar: erro do runner vira resultado.erro, não exceção", async () =>
 test("executar: tempo_total_ms é >= 0", async () => {
   const executor = criarExecutorRinha({
     nome: "Rinha Sort",
-    datasets: [datasetA],
+    datasets: separarParticoes([datasetA]),
     algoritmos: [algoritmoAsc],
     runner: runnerSort,
     agregador: agregadorSort,
@@ -176,7 +190,7 @@ test("executar: tempo_total_ms é >= 0", async () => {
 test("comparar: constrói resultados_matriz indexada por algoritmo_id e dataset_id", async () => {
   const executor = criarExecutorRinha({
     nome: "Rinha Sort",
-    datasets: [datasetA, datasetB],
+    datasets: separarParticoes([datasetA, datasetB]),
     algoritmos: [algoritmoAsc],
     runner: runnerSort,
     agregador: agregadorSort,
@@ -193,7 +207,7 @@ test("comparar: constrói resultados_matriz indexada por algoritmo_id e dataset_
 test("comparar: usa juiz customizado quando fornecido", async () => {
   const executor = criarExecutorRinha({
     nome: "Rinha Sort",
-    datasets: [datasetA],
+    datasets: separarParticoes([datasetA]),
     algoritmos: [algoritmoAsc, algoritmoDesc],
     runner: runnerSort,
     agregador: agregadorSort,
@@ -212,7 +226,7 @@ test("comparar: usa juiz customizado quando fornecido", async () => {
 test("comparar: usa ranking por velocidade como default quando ranker omitido", async () => {
   const executor = criarExecutorRinha({
     nome: "Rinha Sort",
-    datasets: [datasetA],
+    datasets: separarParticoes([datasetA]),
     algoritmos: [algoritmoAsc],
     runner: runnerSort,
     agregador: agregadorSort,
@@ -226,7 +240,7 @@ test("comparar: usa ranking por velocidade como default quando ranker omitido", 
 test("executar: vencedor é o primeiro do primeiro ranking", async () => {
   const executor = criarExecutorRinha({
     nome: "Rinha Sort",
-    datasets: [datasetA],
+    datasets: separarParticoes([datasetA]),
     algoritmos: [algoritmoAsc, algoritmoDesc],
     runner: runnerSort,
     agregador: agregadorSort,
@@ -243,7 +257,7 @@ test("executar: vencedor é o primeiro do primeiro ranking", async () => {
 test("executar: metricas_agregadas vêm do agregador injetado", async () => {
   const executor = criarExecutorRinha({
     nome: "Rinha Sort",
-    datasets: [datasetA],
+    datasets: separarParticoes([datasetA]),
     algoritmos: [algoritmoAsc],
     runner: runnerSort,
     agregador: agregadorSort,
@@ -259,7 +273,7 @@ test("dryRun: runner nunca é chamado", async () => {
 
   const executor = criarExecutorRinha({
     nome: "Rinha Sort",
-    datasets: [datasetA, datasetB],
+    datasets: separarParticoes([datasetA, datasetB]),
     algoritmos: [algoritmoAsc, algoritmoDesc],
     runner: runnerSpy,
     agregador: agregadorSort,
@@ -274,7 +288,7 @@ test("dryRun: runner nunca é chamado", async () => {
 test("dryRun: relatorio.resultados está vazio", async () => {
   const executor = criarExecutorRinha({
     nome: "Rinha Sort",
-    datasets: [datasetA, datasetB],
+    datasets: separarParticoes([datasetA, datasetB]),
     algoritmos: [algoritmoAsc, algoritmoDesc],
     runner: runnerSort,
     agregador: agregadorSort,
@@ -293,7 +307,7 @@ test("dryRun: narrador.onExecucaoIniciar é chamado para cada algoritmo × datas
 
   const executor = criarExecutorRinha({
     nome: "Rinha Sort",
-    datasets: [datasetA, datasetB],
+    datasets: separarParticoes([datasetA, datasetB]),
     algoritmos: [algoritmoAsc, algoritmoDesc],
     runner: runnerSort,
     agregador: agregadorSort,
@@ -319,7 +333,7 @@ test("dryRun: narrador.onRinhaFinalizar é chamado", async () => {
 
   const executor = criarExecutorRinha({
     nome: "Rinha Sort",
-    datasets: [datasetA],
+    datasets: separarParticoes([datasetA]),
     algoritmos: [algoritmoAsc],
     runner: runnerSort,
     agregador: agregadorSort,
@@ -349,7 +363,7 @@ test("executar com tema usa tema.descrever em eventos automáticos", async () =>
 
   const executor = criarExecutorRinha({
     nome: "Rinha Tema",
-    datasets: [datasetA],
+    datasets: separarParticoes([datasetA]),
     algoritmos: [algoritmoAsc, algoritmoDesc],
     runner: runnerSort,
     agregador: agregadorSort,
