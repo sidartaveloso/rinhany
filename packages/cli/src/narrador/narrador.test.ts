@@ -1,5 +1,5 @@
-import type { BaseResultado, Brand, EventoLuta, Narrador } from "@rinhany/core";
-import { criarExecutorRinha } from "@rinhany/core";
+import type { BaseResultado, Brand, EventoLuta, Narrador, SaidaDoRunner } from "@rinhany/core";
+import { criarExecutorRinha, separarParticoes } from "@rinhany/core";
 import { describe, expect, it, vi } from "vitest";
 
 type R = BaseResultado<string, Record<string, never>>;
@@ -11,10 +11,13 @@ const algoritmos = [
   { id: aid("b"), nome: "Algo B", configuracao: {} },
 ];
 const datasets = [
-  { id: did("d1"), nome: "Dataset 1", dados: "" },
-  { id: did("d2"), nome: "Dataset 2", dados: "" },
+  { id: did("d1"), nome: "Dataset 1", dados: "", particao: "competicao" as const },
+  { id: did("d2"), nome: "Dataset 2", dados: "", particao: "competicao" as const },
 ];
-const runner = async (alg: (typeof algoritmos)[0], ds: (typeof datasets)[0]): Promise<R> => ({
+const runner = async (
+  alg: (typeof algoritmos)[0],
+  ds: (typeof datasets)[0],
+): Promise<SaidaDoRunner<R>> => ({
   algoritmo_id: alg.id,
   dataset_id: ds.id,
   saida: "ok",
@@ -38,7 +41,7 @@ describe("Narrador — hooks do executor", () => {
     const narrador = narradorFake();
     await criarExecutorRinha({
       nome: "Rinha X",
-      datasets,
+      datasets: separarParticoes(datasets),
       algoritmos,
       runner,
       agregador: () => [],
@@ -60,7 +63,7 @@ describe("Narrador — hooks do executor", () => {
     const narrador = narradorFake();
     await criarExecutorRinha({
       nome: "Rinha X",
-      datasets,
+      datasets: separarParticoes(datasets),
       algoritmos,
       runner,
       agregador: () => [],
@@ -74,7 +77,7 @@ describe("Narrador — hooks do executor", () => {
     const narrador = narradorFake();
     await criarExecutorRinha({
       nome: "Rinha X",
-      datasets,
+      datasets: separarParticoes(datasets),
       algoritmos,
       runner,
       agregador: () => [],
@@ -92,7 +95,7 @@ describe("Narrador — hooks do executor", () => {
     const narrador = narradorFake();
     await criarExecutorRinha({
       nome: "Rinha X",
-      datasets,
+      datasets: separarParticoes(datasets),
       algoritmos,
       runner,
       agregador: () => [],
@@ -106,7 +109,7 @@ describe("Narrador — hooks do executor", () => {
     const narrador = narradorFake();
     await criarExecutorRinha({
       nome: "Rinha X",
-      datasets,
+      datasets: separarParticoes(datasets),
       algoritmos,
       runner,
       agregador: () => [],
@@ -124,7 +127,7 @@ describe("Narrador — hooks do executor", () => {
     const narrador = narradorFake();
     await criarExecutorRinha({
       nome: "Rinha X",
-      datasets,
+      datasets: separarParticoes(datasets),
       algoritmos,
       runner,
       agregador: () => [],
@@ -146,7 +149,7 @@ describe("Narrador — hooks do executor", () => {
     };
     await criarExecutorRinha({
       nome: "Rinha X",
-      datasets: [datasets[0] as (typeof datasets)[0]],
+      datasets: separarParticoes([datasets[0] as (typeof datasets)[0]]),
       algoritmos: [algoritmos[0] as (typeof algoritmos)[0]],
       runner: runnerComErro,
       agregador: () => [],
@@ -163,7 +166,7 @@ describe("Narrador — hooks do executor", () => {
     const narrador = narradorFake();
     await criarExecutorRinha({
       nome: "Rinha X",
-      datasets,
+      datasets: separarParticoes(datasets),
       algoritmos,
       runner,
       agregador: () => [],
@@ -181,7 +184,7 @@ describe("Narrador — hooks do executor", () => {
     const narrador = narradorFake();
     await criarExecutorRinha({
       nome: "Rinha X",
-      datasets,
+      datasets: separarParticoes(datasets),
       algoritmos,
       runner,
       agregador: () => [],
@@ -199,7 +202,7 @@ describe("Narrador — hooks do executor", () => {
     await expect(
       criarExecutorRinha({
         nome: "Rinha X",
-        datasets,
+        datasets: separarParticoes(datasets),
         algoritmos,
         runner,
         agregador: () => [],
@@ -212,7 +215,7 @@ describe("Narrador — hooks do executor", () => {
 
     await criarExecutorRinha({
       nome: "Rinha X",
-      datasets: [datasets[0] as (typeof datasets)[0]],
+      datasets: separarParticoes([datasets[0] as (typeof datasets)[0]]),
       algoritmos: [algoritmos[0] as (typeof algoritmos)[0]],
       runner: async (alg, ds, ringue) => {
         ringue.emitir({

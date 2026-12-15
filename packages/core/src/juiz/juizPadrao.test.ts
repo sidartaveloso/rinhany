@@ -12,6 +12,7 @@ const resultado = (
 ): BaseResultado<unknown, unknown> => ({
   algoritmo_id: algoId(algoritmo_id),
   dataset_id: dataId("ds-1"),
+  particao: "competicao",
   saida: null,
   metricas: null,
   tempo_execucao_ms,

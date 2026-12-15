@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { separarParticoes } from "../particoes/particoes.js";
 import type { EventoLuta } from "../types/Ringue.types.js";
 import type { Brand } from "../types/Rinha.types.js";
 import { criarRingue } from "./criarRingue.js";
@@ -98,7 +99,9 @@ describe("criarRingue — integração com executor", () => {
 
     const executor = criarExecutorRinha({
       nome: "Rinha Teste",
-      datasets: [{ id: "d1" as Brand<string, "DatasetId">, nome: "D1", dados: "" }],
+      datasets: separarParticoes([
+        { id: "d1" as Brand<string, "DatasetId">, nome: "D1", dados: "", particao: "competicao" },
+      ]),
       algoritmos: [{ id: aid("a"), nome: "A", configuracao: {} }],
       runner: async (alg, ds, ringue) => {
         ringue.emitir({
@@ -129,7 +132,9 @@ describe("criarRingue — integração com executor", () => {
 
     const executor = criarExecutorRinha({
       nome: "Rinha Teste",
-      datasets: [{ id: "d1" as Brand<string, "DatasetId">, nome: "D1", dados: "" }],
+      datasets: separarParticoes([
+        { id: "d1" as Brand<string, "DatasetId">, nome: "D1", dados: "", particao: "competicao" },
+      ]),
       algoritmos: [{ id: aid("a"), nome: "A", configuracao: {} }],
       runner: async (alg, ds, ringue) => {
         ringue.emitir({

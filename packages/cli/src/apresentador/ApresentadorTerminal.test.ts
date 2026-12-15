@@ -11,6 +11,7 @@ const did = (s: string) => s as Brand<string, "DatasetId">;
 const resultado = (algoritmo_id: string, tempo: number, erro?: string): ResultadoFake => ({
   algoritmo_id: id(algoritmo_id),
   dataset_id: did("ds-1"),
+  particao: "competicao",
   saida: "ok",
   metricas: { score: 1 },
   tempo_execucao_ms: tempo,
