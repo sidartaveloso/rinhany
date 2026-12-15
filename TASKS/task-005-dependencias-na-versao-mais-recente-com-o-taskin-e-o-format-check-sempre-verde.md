@@ -1,6 +1,6 @@
 # 🧩 Task 005 — Dependências na versão mais recente, com o taskin, e o format:check sempre verde
 
-- Status: pending
+- Status: in-progress
 - Type: chore
 - Assignee: sidartaveloso
 
