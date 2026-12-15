@@ -95,6 +95,24 @@ describe("partição treino e competição no executor", () => {
     expect(relatorio.comparacao.motivo_sem_vencedor).toBeUndefined();
   });
 
+  test("quem só jogou o treino não aparece no placar quando há competição", async () => {
+    const soNoTreino = algoritmo("so-treino", { t: 1000 });
+    const relatorio = await criarExecutorRinha({
+      nome: "Rinha da nota",
+      datasets: separarParticoes([treino, competicao]),
+      algoritmos: [algoritmo("a", { c: 1 }), algoritmo("b", { c: 2 })],
+      runner,
+      agregador: () => null,
+      juiz: juizDaNota,
+    }).comparar([
+      { ...(await runner(soNoTreino, treino)), particao: "treino" },
+      { ...(await runner(algoritmo("a", { c: 1 }), competicao)), particao: "competicao" },
+      { ...(await runner(algoritmo("b", { c: 2 }), competicao)), particao: "competicao" },
+    ]);
+
+    expect(relatorio.rankings.get("Nota")).toEqual(["b", "a"]);
+  });
+
   test("a rodada só com treino não tem vencedor, e o relatório diz por quê", async () => {
     const relatorio = await rodar([algoritmo("a", { t: 1 }), algoritmo("b", { t: 2 })], [treino]);
 
