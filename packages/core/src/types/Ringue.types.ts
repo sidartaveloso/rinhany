@@ -48,11 +48,7 @@ export type EventoNocaute = {
 };
 
 export type EventoLuta =
-  | EventoGolpe
-  | EventoTonteou
-  | EventoFoiPraLona
-  | EventoRecuperou
-  | EventoNocaute;
+  EventoGolpe | EventoTonteou | EventoFoiPraLona | EventoRecuperou | EventoNocaute;
 
 export type Ringue = {
   readonly emitir: (evento: EventoLuta) => void;

@@ -35,11 +35,7 @@ export type ComandoPausa = {
 };
 
 export type ComandoRenderizacao =
-  | ComandoTexto
-  | ComandoQuadro
-  | ComandoCanvas
-  | ComandoLimpar
-  | ComandoPausa;
+  ComandoTexto | ComandoQuadro | ComandoCanvas | ComandoLimpar | ComandoPausa;
 
 export type RinhaTheme = {
   readonly nome: string;
