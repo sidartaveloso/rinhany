@@ -20,17 +20,17 @@ Esta task leva para o core o desenho que já existe nas rinhas: o dataset diz a 
 
 ## Tasks
 <!-- [x] feito · [ ] em aberto · [ ] ... — adiado: <razão> para o que se decidiu não fazer -->
-- [ ] Tipo `Particao = 'treino' | 'competicao'` no core, e `particao` no `BaseDataset` (decidir: obrigatório, ou opcional com `competicao` como padrão para não quebrar quem já usa a 0.1.0)
-- [ ] `BaseResultado` carrega a `particao` do dataset em que foi produzido, preenchida pelo executor e não pelo algoritmo
-- [ ] O executor entrega ao juiz só os resultados da competição quando há algum
-- [ ] Rodada só com treino **não tem vencedor** (decidido em 15/12/2026, como a primeira rinha já fazia; a segunda foi alinhada). O relatório diz que não houve vencedor e por quê
-- [ ] **Treino e competição sem dado em comum.** O tipo sozinho não garante: os datasets chegam em tempo de execução, e o TypeScript não compara conteúdo. O desenho é o de tipo com marca (branded type) e construtor que valida ("parse, don't validate"): `separarParticoes(treino, competicao)` confere que nenhum caso aparece nos dois lados, pelo id e por uma impressão digital do conteúdo, e só então devolve `ParticoesDisjuntas`, um tipo com marca que nada mais produz. O executor aceita só esse tipo, então uma rinha não roda com as partições sobrepostas. Com dados literais no código (`as const`), dá para acusar a sobreposição dos ids também em tempo de compilação, mas isso não alcança dataset lido de arquivo
-- [ ] Filtro por partição na CLI (`--particao treino`), como a primeira rinha já tem
-- [ ] Migrar as duas rinhas para o tipo do core, apagando as cópias locais (cada uma na task do próprio repositório)
-- [ ] O relatório diz de que partição saiu o placar
-- [ ] Testes: o competidor que só jogou o treino não aparece no placar quando há competição; a nota do treino não muda a ordem; a rodada só com treino faz o que se decidiu
-- [ ] Prova de tipo: o algoritmo não consegue preencher a `particao` do resultado
-- [ ] README e changeset (mudança de minor no `@rinhany/core`)
+- [x] Tipo `Particao = 'treino' | 'competicao'` no core, e `particao` **obrigatório** no `BaseDataset` (decidido em 15/12/2026: um treino esquecido sem marca contaria como competição em silêncio)
+- [x] `BaseResultado` carrega a `particao` do dataset em que foi produzido, preenchida pelo executor; o runner devolve `SaidaDoRunner<TResultado>`, que proíbe a partição
+- [x] O executor entrega ao juiz só os resultados da competição, em `executar` e em `comparar`
+- [x] Rodada só com treino **não tem vencedor** (decidido em 15/12/2026, como a primeira rinha já fazia; a segunda foi alinhada). O relatório diz que não houve vencedor e por quê
+- [x] **Treino e competição sem dado em comum.** O tipo sozinho não garante: os datasets chegam em tempo de execução, e o TypeScript não compara conteúdo. O desenho é o de tipo com marca (branded type) e construtor que valida ("parse, don't validate"): `separarParticoes(datasets, { impressoes? })` confere que nenhum dado aparece nos dois lados, por uma impressão digital do conteúdo (por padrão o `dados` inteiro, em JSON com as chaves em ordem; ou uma por caso), e que nenhum id se repete, e só então devolve `ParticoesDisjuntas`, um tipo com marca que nada mais produz. O executor aceita só esse tipo, então uma rinha não roda com as partições sobrepostas. Com dados literais no código (`as const`), dá para acusar a sobreposição dos ids também em tempo de compilação, mas isso não alcança dataset lido de arquivo e não foi feito
+- [ ] Filtro por partição na CLI (`--particao treino`) — adiado: o `@rinhany/cli` não lê linha de comando (é narrador, apresentador e tema). O equivalente na biblioteca é `soDaParticao(particoes, "treino")`; a flag fica com quem tiver o executável
+- [ ] Migrar as duas rinhas para o tipo do core, apagando as cópias locais — fica para a task de cada repositório, depois da publicação da 0.2.0
+- [x] O relatório diz quando não houve vencedor: `comparacao.motivo_sem_vencedor: "so_treino"`
+- [x] Testes: o competidor que só jogou o treino não aparece no placar quando há competição; a nota do treino não muda a ordem; a rodada só com treino faz o que se decidiu
+- [x] Provas de tipo (`particoes.test-d.ts`, com o typecheck do vitest ligado no core): partição obrigatória, `ParticoesDisjuntas` só por `separarParticoes`, executor recusa lista crua, runner não preenche a partição
+- [x] README e changeset (mudança de minor no `@rinhany/core`)
 
 ## Notes
 - A partição não esconde o gabarito sozinha: quem impede o competidor de ver o gabarito é o tipo da tarefa que a rinha entrega (objeto, sem o gabarito). Esta task só decide quem conta no placar.
