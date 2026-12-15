@@ -9,13 +9,18 @@ pnpm add rinhany
 ## Uso básico
 
 ```typescript
-import { criarExecutorRinha } from "rinhany";
+import { criarExecutorRinha, separarParticoes } from "rinhany";
 
 const relatorio = await criarExecutorRinha({
   nome: "Rinha de Busca",
-  datasets: [
-    { id: "grande", nome: "1M elementos", dados: gerarDados(1_000_000) },
-  ],
+  datasets: separarParticoes([
+    {
+      id: "grande",
+      nome: "1M elementos",
+      dados: gerarDados(1_000_000),
+      particao: "competicao",
+    },
+  ]),
   algoritmos: [
     { id: "linear",  nome: "Busca Linear",  impl: buscaLinear },
     { id: "binaria", nome: "Busca Binária", impl: buscaBinaria },

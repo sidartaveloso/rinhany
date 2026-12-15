@@ -2,13 +2,18 @@
 import { ref } from 'vue'
 import AppIcon from './AppIcon.vue'
 
-const codeSnippet = `import { criarExecutorRinha } from "rinhany";
+const codeSnippet = `import { criarExecutorRinha, separarParticoes } from "rinhany";
 
 const relatorio = await criarExecutorRinha({
   nome: "Rinha de Busca",
-  datasets: [
-    { id: "grande", nome: "1M elementos", dados: gerarDados(1_000_000) },
-  ],
+  datasets: separarParticoes([
+    {
+      id: "grande",
+      nome: "1M elementos",
+      dados: gerarDados(1_000_000),
+      particao: "competicao",
+    },
+  ]),
   algoritmos: [
     { id: "linear",  nome: "Busca Linear",  impl: buscaLinear },
     { id: "binaria", nome: "Busca Binária", impl: buscaBinaria },
@@ -31,7 +36,7 @@ const relatorio = await criarExecutorRinha({
   }),
 }).executar();`
 
-const fnNames = /^(criarExecutorRinha|performance|filter|length|Date|gerarDados|buscaLinear|buscaBinaria)$/
+const fnNames = /^(criarExecutorRinha|separarParticoes|performance|filter|length|Date|gerarDados|buscaLinear|buscaBinaria)$/
 const tokenize = (line: string) => {
   const parts: { t: string; c?: string }[] = []
   const re = /(\b(?:import|from|const|await|async|return|new)\b)|("(?:\\.|[^"\\])*")|(\b\d[\d_]*\b)|(\/\/.*)|([A-Za-z_]\w*)|([{}()[\];,.:=<>!+\-*/&|?]+)|(\s+)/g

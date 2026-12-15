@@ -223,13 +223,18 @@ const steps = [
   },
 ]
 
-const codeSnippet = `import { criarExecutorRinha } from "rinhany";
+const codeSnippet = `import { criarExecutorRinha, separarParticoes } from "rinhany";
 
 const relatorio = await criarExecutorRinha({
   nome: "Rinha de Busca",
-  datasets: [
-    { id: "grande", nome: "1M elementos", dados: gerarDados(1_000_000) },
-  ],
+  datasets: separarParticoes([
+    {
+      id: "grande",
+      nome: "1M elementos",
+      dados: gerarDados(1_000_000),
+      particao: "competicao",
+    },
+  ]),
   algoritmos: [
     { id: "linear",  nome: "Busca Linear",  impl: buscaLinear },
     { id: "binaria", nome: "Busca Binária", impl: buscaBinaria },
@@ -519,7 +524,7 @@ function highlightLine(line: string): ReactNode {
     else if (comment) parts.push(<span key={key++} className="text-white/30">{token}</span>)
     else if (ident) {
       const isFn =
-        /^(criarExecutorRinha|performance|filter|length|Date|gerarDados|buscaLinear|buscaBinaria)$/.test(token)
+        /^(criarExecutorRinha|separarParticoes|performance|filter|length|Date|gerarDados|buscaLinear|buscaBinaria)$/.test(token)
       parts.push(
         <span key={key++} className={isFn ? 'text-blue-300' : 'text-white/80'}>
           {token}
