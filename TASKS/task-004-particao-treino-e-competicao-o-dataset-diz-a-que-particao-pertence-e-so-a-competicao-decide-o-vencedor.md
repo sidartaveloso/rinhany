@@ -24,6 +24,7 @@ Esta task leva para o core o desenho que já existe nas rinhas: o dataset diz a 
 - [ ] `BaseResultado` carrega a `particao` do dataset em que foi produzido, preenchida pelo executor e não pelo algoritmo
 - [ ] O executor entrega ao juiz só os resultados da competição quando há algum
 - [ ] Rodada só com treino **não tem vencedor** (decidido em 15/12/2026, como a primeira rinha já fazia; a segunda foi alinhada). O relatório diz que não houve vencedor e por quê
+- [ ] **Treino e competição sem dado em comum.** O tipo sozinho não garante: os datasets chegam em tempo de execução, e o TypeScript não compara conteúdo. O desenho é o de tipo com marca (branded type) e construtor que valida ("parse, don't validate"): `separarParticoes(treino, competicao)` confere que nenhum caso aparece nos dois lados, pelo id e por uma impressão digital do conteúdo, e só então devolve `ParticoesDisjuntas`, um tipo com marca que nada mais produz. O executor aceita só esse tipo, então uma rinha não roda com as partições sobrepostas. Com dados literais no código (`as const`), dá para acusar a sobreposição dos ids também em tempo de compilação, mas isso não alcança dataset lido de arquivo
 - [ ] Filtro por partição na CLI (`--particao treino`), como a primeira rinha já tem
 - [ ] Migrar as duas rinhas para o tipo do core, apagando as cópias locais (cada uma na task do próprio repositório)
 - [ ] O relatório diz de que partição saiu o placar
